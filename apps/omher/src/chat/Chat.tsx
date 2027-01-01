@@ -134,6 +134,7 @@ export function Chat({ botName, role, Updates }: { botName?: string; role?: "lea
           bot={bot}
           speak={bot}
           genuiBot={!remote && !bot.host && !phonePage() ? bot.name : undefined}
+          taskBot={!remote && !bot.host && !phonePage() ? bot.name : undefined}
           // the bot's latest answer said it needed this computer's screen: one quiet line under it (rule 52)
           afterAnswer={afterAnswer}
         />

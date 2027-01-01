@@ -81,6 +81,7 @@ type TimelineProps = {
   messageReply?: boolean;
   /** Local desktop bot name for read-only GenUI task cards (BOUNDARY rule 129); unset for peers, servers, phones and SESSIONS. */
   genuiBot?: string;
+  taskBot?: string;
 };
 
 export function Timeline(props: TimelineProps) {
@@ -118,6 +119,7 @@ const Transcript = memo(function Transcript({
   speak,
   messageReply,
   genuiBot,
+  taskBot,
   chat,
   writing,
   retryMessage,
@@ -389,14 +391,14 @@ const Transcript = memo(function Transcript({
               <div className="line sys" data-testid="command-line">
                 <span className="line-t">{it.command}</span>
               </div>
-              <Bubble item={it} bot={bot.name} face faceEl={face} speak={speak} genuiBot={genuiBot} />
+              <Bubble item={it} bot={bot.name} face faceEl={face} speak={speak} genuiBot={genuiBot} taskBot={taskBot} />
             </>
           );
         if (it.watch)
           return (
             <>
               <WatchLine name={it.watch.name} ts={it.watch.ts} text={it.text} />
-              <Bubble item={it} bot={bot.name} face faceEl={face} speak={speak} genuiBot={genuiBot} onReplyTarget={onReplyTarget} passive={it.previewOnly} />
+              <Bubble item={it} bot={bot.name} face faceEl={face} speak={speak} genuiBot={genuiBot} taskBot={taskBot} onReplyTarget={onReplyTarget} passive={it.previewOnly} />
               {!it.previewOnly && afterAnswer?.(it)}
             </>
           );
@@ -405,7 +407,7 @@ const Transcript = memo(function Transcript({
             <Bubble item={it} bot={bot.name} face={it.id === midFace || !botSpoke(prev)} faceEl={it.id === midFace && speak
               ? <ConversationAvatar bot={speak.name} chatKey={bot.name} size={28} className="msg-face" /> : face}
               onReplyTarget={onReplyTarget}
-              quote={quoteFor(items, at)} onQuote={showMessage} speak={speak} genuiBot={genuiBot} passive={it.previewOnly} />
+              quote={quoteFor(items, at)} onQuote={showMessage} speak={speak} genuiBot={genuiBot} taskBot={taskBot} passive={it.previewOnly} />
             {!it.previewOnly && afterAnswer?.(it)}
           </>
         );
@@ -481,7 +483,7 @@ const Transcript = memo(function Transcript({
   // rows can invalidate them, including the day labels and the actions under an answer.
   const turnId = chat?.turn?.id;
   const rows = useMemo(() => timelineRows(turnId, slotId), [
-    Updates, turnId, slotId, bot, face, speak, onReplyTarget, afterAnswer, showMessage, watchRow, retryMessage,
+    Updates, turnId, slotId, bot, face, speak, genuiBot, taskBot, onReplyTarget, afterAnswer, showMessage, watchRow, retryMessage,
     lastSent, lastUser, onEditLast, keptFiles, chat?.stale, chat?.lost?.length, faceRow, midFace, language, today,
   ]);
   // The live rows (the answer being written, the typing dots) are siblings of the timeline rows in ONE keyed list, so

@@ -154,6 +154,7 @@ export const Bubble = memo(function Bubble({
   speak,
   speakFallback,
   genuiBot,
+  taskBot,
 }: {
   item: (Pick<MessageItem, "kind" | "text" | "error" | "target" | "replyStamp" | "reply" | "files" | "skills" | "wait" | "held" | "steered" | "readAt" | "steerReply" | "steerUnknown" | "steerUnused" | "unsure" | "autoSteer" | "waiting"> & { id?: string })
     | { kind: "progress"; text: string; id?: string; replyStamp?: string };
@@ -204,6 +205,7 @@ export const Bubble = memo(function Bubble({
   speakFallback?: boolean;
   /** Local desktop bot name for read-only GenUI task cards (BOUNDARY rule 129); unset for peers, servers, phones and SESSIONS. */
   genuiBot?: string;
+  taskBot?: string;
 }) {
   const narrow = useNarrow();
   if (item.kind === "user") {
@@ -406,6 +408,7 @@ export const Bubble = memo(function Bubble({
             speak={streaming || passive ? undefined : speak}
             speakFallback={streaming || passive ? false : speakFallback}
             genuiBot={!passive && !streaming ? genuiBot : undefined}
+            taskBot={!passive && !streaming ? taskBot : undefined}
           />
         )}
         {bot && !streaming && paths.length > 0 && <MediaList bot={bot} paths={paths} />}
@@ -450,6 +453,7 @@ function AnswerText({
   speak,
   speakFallback,
   genuiBot,
+  taskBot,
   replyId,
   replyStamp,
   onReplyTarget,
@@ -460,6 +464,7 @@ function AnswerText({
   speak?: Bot;
   speakFallback?: boolean;
   genuiBot?: string;
+  taskBot?: string;
   replyId?: string;
   replyStamp?: string;
   onReplyTarget?: (id: string, stamp: string) => void;
@@ -468,7 +473,7 @@ function AnswerText({
   return (
     <>
       <div className="b md" lang={koText(text)} data-quotable-answer={replyId && onReplyTarget ? replyStamp : undefined}>
-        <Markdown text={text} allowImages={allowImages} genuiBot={genuiBot} />
+        <Markdown text={text} allowImages={allowImages} genuiBot={genuiBot} taskBot={taskBot} />
         {/* copy the answer: beside the bubble's last line, on hover; it takes no room */}
         {!streaming && text.trim() && <CopyButton className="msg-copy" text={() => text} testId="copy-answer" />}
         {voice.button}

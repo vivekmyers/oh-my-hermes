@@ -11,6 +11,8 @@ import { parseTermLink } from "../../sessions/termLink";
 import { CopyButton } from "./Copy";
 import { HighlightedCode, hlLang } from "./highlight";
 import { t } from "../../i18n";
+import { SquadTaskCard } from "./SquadTaskCard";
+import { remarkSquadTasks } from "./remarkSquadTasks";
 import { GenuiCard, remarkGenui } from "./GenuiCard";
 
 // One `~` is text, only `~~two~~` strike, as on GitHub: remark-gfm's default `singleTilde: true` struck everything
@@ -54,19 +56,29 @@ function simpleParagraph(text: string) {
 }
 
 /** Bot markdown. Inside a MentionContext (the app), `@name` of a known bot opens that bot's chat. */
-export const Markdown = memo(function Markdown({ text, allowImages = true, genuiBot }: { text: string; allowImages?: boolean; genuiBot?: string }) {
+export const Markdown = memo(function Markdown({ text, allowImages = true, genuiBot, taskBot }: {
+  text: string; allowImages?: boolean; genuiBot?: string; taskBot?: string;
+}) {
   const resolve = useMentions()?.resolve;
   const genui = text.includes("::genui{");
+  const tasks = Boolean(taskBot && text.includes("::squad-task{"));
   const plugins = useMemo(() => {
     const base = resolve ? [...plain, [remarkMentions, { resolve }] as const] : plain;
-    return genui ? [...base, remarkGenui] : base;
-  }, [resolve, genui]);
-  const paragraph = useMemo<Components["p"]>(() => genui ? ({ node, ...p }) => {
+    const plugins = genui ? [...base, remarkGenui] : base;
+    return tasks ? [...plugins, remarkSquadTasks] : plugins;
+  }, [resolve, genui, tasks]);
+  const paragraph = useMemo<Components["p"]>(() => genui || tasks ? ({ node, ...p }) => {
+    const id = node?.properties["data-squad-task"];
+    const board = node?.properties["data-squad-board"];
+    if (taskBot && typeof id === "string") {
+      return <SquadTaskCard key={`${taskBot}:${board ?? ""}:${id}`} bot={taskBot} id={id}
+        board={typeof board === "string" ? board : undefined} />;
+    }
     const key = node?.properties["data-genui-key"];
     if (typeof key !== "string") return <p {...p} />;
     return genuiBot ? <GenuiCard key={`${genuiBot}:${key}`} bot={genuiBot} componentKey={key} /> : <p>{t("chat.genuiUnavailable")}</p>;
-  } : undefined, [genui, genuiBot]);
-  const simple = genui ? null : simpleParagraph(text);
+  } : undefined, [genui, genuiBot, tasks, taskBot]);
+  const simple = genui || tasks ? null : simpleParagraph(text);
   if (simple) return simple;
   return (
     <ReactMarkdown
