@@ -1,0 +1,83 @@
+{
+  "upstream": "rlaope/oh-my-hermes",
+  "base": "b5405a729c652b66f3723989d912e53bb470446a",
+  "branch": "integration/omher",
+  "app_tree": "95c6234a3ffb6878f70cdf943651c1fe612ca0f5",
+  "source_commit": "11e071cec8008ae5896a17f7c1664156755dde6c",
+  "author": "vivekmyers",
+  "pull_requests": [
+    {
+      "number": 4395,
+      "feature": "Template readiness",
+      "head": "3bee22b6e92f8de0e2cdb48d1a9e0718b6814f98",
+      "state": "MERGED",
+      "merge": "a30cffa21f98a617631f85dbb6c263ed8f09a0fb"
+    },
+    {
+      "number": 4361,
+      "feature": "Selected-text quote chip",
+      "head": "43d9ae196e6bb155b89cbb625df4959209b81d7d",
+      "state": "CLOSED",
+      "merge": null,
+      "carried_as": "051f30c380e72997f1bc41a33b7379c0253e2c1e",
+      "integrated_by": "45d04d14a9840ef55ed613c9f21938a3106d5688"
+    },
+    {
+      "number": 4352,
+      "feature": "Clear unsent replies on chat switch",
+      "head": "3810db7d100aa3018e1dc3a4dc0cd6a2920b2567",
+      "state": "MERGED",
+      "merge": "7dd1a56f2628fefd97f03b29a33bc6c6724a8de2"
+    },
+    {
+      "number": 4330,
+      "feature": "Composer skill and file highlighting",
+      "head": "57ee6aeebd09d34015e5414f780636fe483d3979",
+      "state": "MERGED",
+      "merge": "be14a316a73bf2de4977770074d0d0a551081396"
+    },
+    {
+      "number": 4313,
+      "feature": "Local GenUI directives",
+      "head": "56fbbf0200fcbb253aa24c29f762e2eb3fb9e0b6",
+      "state": "MERGED",
+      "merge": "ce3137f566fbebc29f45a41e6c7c2c069b40e99d"
+    },
+    {
+      "number": 4312,
+      "feature": "Preserve live GenUI cards on missed reads",
+      "head": "313e87fac0db3603fdb01db9e2ff73fc00a21bc4",
+      "state": "MERGED",
+      "merge": "13fda27ef5567d9fa1b5b71796d7445feff350f3"
+    },
+    {
+      "number": 4134,
+      "feature": "Reconnect and refresh Elsewhere",
+      "head": "66e4a997a80f6dabc5cdaba57f0ce3a8818816ce",
+      "state": "MERGED",
+      "merge": "2b7e0b9e489ae7f1192038114839277ef921ab43"
+    }
+  ],
+  "reply_sources": {
+    "4310": "591b28e2a8a315d5ac0006e7081a005a58909570",
+    "4324": "cad34cf220ae51eb5f7c9568626af5e346ee2f69",
+    "thread_reply": "7fb7b1cdcb012451afe3f888d0ba9012420b1508"
+  },
+  "ports_in_order": [
+    {
+      "feature": "Squad task history",
+      "source": "2cd3d349ba6fee807edf2b5fdead406e11dcb8ef",
+      "port": "c81de6104e3a53e122f533d04bfc96312ce68b20"
+    },
+    {
+      "feature": "Squad streaming previews",
+      "source": "ae2a4ad9590be49665204391dd13dacad50a2396",
+      "port": "2fb47556cf12d0cb23cd87addece576b2307192b"
+    },
+    {
+      "feature": "Validated Obsidian note activation",
+      "source": "4cdae56411f29ea97008664acecefa9f789dd62b",
+      "port": "11e071cec8008ae5896a17f7c1664156755dde6c"
+    }
+  ]
+}
