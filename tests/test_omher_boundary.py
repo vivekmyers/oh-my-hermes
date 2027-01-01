@@ -2005,7 +2005,8 @@ class DocPins(unittest.TestCase):
         # 132: Display the local installer package version without authorizing release checks.
         # 133: desktop Code Graph tab (files.codegraph), read-only local static graph + draft fill only.
         # 134: local session YOLO requires a successful read and never writes the profile.
-        self.assertEqual(numbers, [n for n in range(1, 135) if n != 125 or 125 in numbers])
+        # 135: user-activated, independently validated Obsidian note navigation.
+        self.assertEqual(numbers, [n for n in range(1, 136) if n != 125 or 125 in numbers])
         self.assertIn("129. The local desktop bot chat renders top-level", DOC.read_text(encoding="utf-8"))
         self.assertIn("130. Reply to one answer in Bot Chat or a recorded thread", DOC.read_text(encoding="utf-8"))
         self.assertIn("131. OMH delegated Fast mode is off by default.", DOC.read_text(encoding="utf-8"))
@@ -2502,6 +2503,14 @@ class LinkChipsFetchNothing(unittest.TestCase):
         assert_contains(self, body, 'strip_prefix("https://")', 'strip_prefix("http://")', "!host.contains('@')")
         allowed = lib[lib.index("pub(crate) fn allowed_external"):]
         self.assertIn("is_control()", allowed[: allowed.index("\n}\n")])
+
+    def test_obsidian_note_validation_is_separate_from_generic_markdown(self) -> None:
+        lib = (SHELL / "lib.rs").read_text(encoding="utf-8")
+        chip = (UI_SRC / "chat/parts/LinkChip.tsx").read_text(encoding="utf-8")
+        self.assertIn("obsidian_uri::allowed(url)", lib)
+        self.assertIn("isObsidianNote(url)", chip)
+        self.assertIn("urlTransform={keepTermLinks}", (UI_SRC / "chat/parts/Markdown.tsx").read_text(encoding="utf-8"))
+        self.assertIn("135. As an exception to rule 22", DOC.read_text(encoding="utf-8"))
 
     def test_a_terminal_link_opens_only_through_the_one_opener(self) -> None:
         # links in a SESSIONS terminal's output (found in the text, broken across a table cell's rows, or marked by the

@@ -28,6 +28,7 @@ mod hermes_auth;
 mod keep;
 mod layout;
 mod note_click;
+mod obsidian_uri;
 mod osc7501;
 mod past_chats;
 mod peers;
@@ -129,8 +130,8 @@ async fn bridge_status(shell: State<'_, Shell>) -> Result<BridgeStatus, String> 
 /// Open a link the person clicked: a thread in its own app (Slack / Discord / Telegram), a plan node's GitHub
 /// pull request, or a message's http(s) link (a link chip) in the default browser. The system opener (`open`
 /// on macOS, the shell's URL handler on Windows, `xdg-open` on Linux) hands it to the person's own Slack /
-/// Discord / browser. Nothing else: no file, `javascript:` or other scheme, no address with a user name or
-/// password in it.
+/// Discord / browser, or a validated read-only note link to Obsidian. No file, `javascript:` or other
+/// scheme, no address with a user name or password in it.
 #[tauri::command]
 async fn open_external(url: String) -> Result<(), String> {
     if !allowed_external(&url) {
@@ -195,7 +196,7 @@ pub(crate) fn allowed_external(url: &str) -> bool {
         "https://t.me/",
     ];
     !url.chars().any(|c| c.is_whitespace() || c.is_control())
-        && (PREFIXES.iter().any(|p| url.starts_with(p)) || github_pr_url(url) || web_link(url))
+        && (PREFIXES.iter().any(|p| url.starts_with(p)) || github_pr_url(url) || web_link(url) || obsidian_uri::allowed(url))
 }
 
 /// `https://github.com/<owner>/<repo>/pull/<n>` and nothing after it: the pull request a plan node opened (the

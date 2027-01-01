@@ -99,7 +99,7 @@ export const Markdown = memo(function Markdown({ text, allowImages = true, genui
               {children}
             </a>
           ),
-        // an obsidian:// link (remarkObsidianLinks): a chip that names the note and opens nothing, its own text kept
+        // Keep the label; LinkChip decides whether this is a supported Obsidian note.
         span: ({ node: _n, ...p }) => {
           const bot = (p as Record<string, unknown>)["data-mention"];
           const note = (p as Record<string, unknown>)["data-obsidian"];

@@ -1,7 +1,7 @@
 // remark plugin: each `obsidian://` link in markdown (the scheme in any case), bare in the text or written as a link
 // (`[text](obsidian://…)`, `<obsidian://…>`, `[text][ref]` with `[ref]: obsidian://…`), becomes a
-// `span[data-obsidian]`, which Markdown draws as a chip that names the note and opens nothing (rule 22: omher opens
-// only web links and messenger threads). It never stays a link node, so the address never reaches an href or the url
+// `span[data-obsidian]`, which Markdown draws as a chip; only a separately validated read-only note opens on click.
+// It never stays a link node, so the address never reaches the generic href or url
 // transform. Code (inline and fenced) is never text in mdast, and the text of an http(s) link is left alone.
 // GFM reads its own literals before this runs, so a bare address's query can arrive split: `file=https://…`,
 // `www.…` or `me@example.com` as links, `~x~` or `*x*` as strikethrough or emphasis. Where the source shows one

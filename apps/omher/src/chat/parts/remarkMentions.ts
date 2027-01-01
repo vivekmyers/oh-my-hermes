@@ -10,7 +10,7 @@ interface MdNode {
   data?: { hName?: string; hProperties?: Record<string, string> };
 }
 
-// obsidianLink: remarkObsidianLinks' chip, which opens nothing, so nothing inside it may open a chat either
+// obsidianLink: a mention inside the note label must not open a separate chat
 const SKIP = new Set(["link", "linkReference", "definition", "inlineCode", "code", "html", "obsidianLink"]);
 
 export function remarkMentions(options: { resolve: (name: string) => string | null }) {

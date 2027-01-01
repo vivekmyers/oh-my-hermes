@@ -2,8 +2,8 @@
 // at ("rlaope/oh-my-hermes#2657", "#docs-harness", "Meet · abc-defg-hij"), the full URL in the tooltip. A
 // markdown link with its own text keeps that text, with the small mark before it. A link to anything not
 // recognised (or a lookalike host) stays a plain link, shortened to its real host and path. Clicking in chat opens the right panel.
-// Cmd/Ctrl-click keeps the system opener. An `obsidian://`
-// link is named the same way but is text, not a link: the opener takes only web links and threads (rule 22).
+// Cmd/Ctrl-click keeps the system opener. Only validated Obsidian note links open; other actions remain text.
+import { isObsidianNote } from "../../lib/obsidianUri";
 import { memo, useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { useListenerSnapshot } from "../../lib/useListenerSnapshot";
 import { BrandIcon } from "../../ui/brandIcons";
@@ -105,13 +105,15 @@ export const LinkChip = memo(function LinkChip({ url, children, prState }: { url
   const p = usePlaces(named);
   if (!info) return <a href={url} title={url} target="_blank" rel="noreferrer">{children ?? url}</a>;
   if (info.service === "obsidian") {
-    return (
-      <span className="lk lk-static" data-testid="link-chip" data-service={info.service} data-kind={info.kind} title={url}>
-        <BrandIcon service={info.service} size={12} />
-        <span className="lk-t">{children ?? info.label}</span>
-        <span className="vh">{url}</span>
-      </span>
-    );
+    const attrs = { "data-testid": "link-chip", "data-service": info.service, "data-kind": info.kind, title: url };
+    const label = <>
+      <BrandIcon service={info.service} size={12} />
+      <span className="lk-t">{children ?? info.label}</span>
+      <span className="vh">{url}</span>
+    </>;
+    return isObsidianNote(url)
+      ? <a href={url} className="lk" {...attrs} onClick={(e) => open(e, url)}>{label}</a>
+      : <span className="lk lk-static" {...attrs}>{label}</span>;
   }
   const common = {
     href: url,

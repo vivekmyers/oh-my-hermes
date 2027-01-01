@@ -298,7 +298,7 @@ UI (React in a Tauri window)  ⇄  bridge (Python, loopback WebSocket)  ⇄  the
   Notion, Linear, Figma, npm, Jira and Confluence Cloud (`*.atlassian.net`), Sentry, Asana, Todoist, ClickUp and
   GitLab (`gitlab.com`); another page on an Atlassian site is a generic Atlassian chip. A self-hosted Jira or GitLab,
   or a lookalike host, stays a plain link named by its real host.
-  An `obsidian://` note link is named the same way but is text: omher opens only web links and messenger threads.
+  Clicking `obsidian://open?vault=Work&file=Projects%2FLaunch%20Plan.md` opens that note in Obsidian. Other Obsidian actions stay text.
 - **oh-my-her, the character's tab in the side panel** (`src/her/`): the right panel's last tab, with its own icon.
   On top, a 3D character, the same one for every bot; under her, her own separate KakaoTalk-style chat room
   (`her.open` + `chat.send` on a dedicated hidden companion session, completely isolated from the bot's main

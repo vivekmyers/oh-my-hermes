@@ -102,7 +102,28 @@ test("chips per service: mark, kind and label; a lookalike host stays a plain li
   await expect(mine.getByTestId("link-chip").locator(".lk-t")).toHaveText(["rlaope/oh-my-hermes#2657", "#docs-agent"]);
 });
 
-test("work-tool chips: Jira, Confluence, Sentry, Asana, Todoist, ClickUp, GitLab, and an Obsidian note that opens nothing", async ({ page }) => {
+test("Watchdog report opens its exact Obsidian URI once; write actions stay inert", async ({ page }) => {
+  await open(page);
+  const uri = "obsidian://open?vault=vault&file=team%2Freports%2Fwatchdog-20260101";
+  const calls: unknown[] = [];
+  await page.exposeFunction("__noteNativeOpen", (call: unknown) => calls.push(call));
+  await page.evaluate(() => {
+    (window as any).__TAURI_INTERNALS__ = { invoke: async (command: string, args: unknown) => {
+      if (command === "open_external") await (window as any).__noteNativeOpen({ command, args });
+    } };
+  });
+  await mock("mock.emit", { events: [{ event: "message", bot: "kami", id: "note-exact", text: `Read [Watchdog report](${uri}) or [unsupported](obsidian://new?vault=vault&file=x).` }] });
+  const b = page.getByTestId("bubble-bot").filter({ hasText: "Watchdog report" });
+  const note = b.locator('[data-service="obsidian"]').filter({ hasText: "Watchdog report" });
+  await expect(note).toHaveAttribute("href", uri);
+  const other = b.getByText("unsupported", { exact: true });
+  await other.click();
+  expect(calls).toEqual([]);
+  await note.click();
+  await expect.poll(() => calls).toEqual([{ command: "open_external", args: { url: uri } }]);
+});
+
+test("work-tool chips: Jira, Confluence, Sentry, Asana, Todoist, ClickUp, GitLab, and an Obsidian note", async ({ page }) => {
   const opened = await catchOpens(page);
   await open(page);
   const text = [
@@ -131,7 +152,7 @@ test("work-tool chips: Jira, Confluence, Sentry, Asana, Todoist, ClickUp, GitLab
     ["A", "clickup", "task", "DEV-123", "clickup"],
     ["A", "gitlab", "mr", "acme/…/api!7", "gitlab"],
     ["A", "gitlab", "pipeline", "GitLab pipeline · 1234567890", "gitlab"],
-    ["SPAN", "obsidian", "note", "Obsidian · Launch Plan", "obsidian"],
+    ["A", "obsidian", "note", "Obsidian · Launch Plan", "obsidian"],
   ]);
   // each new mark is drawn (a path with a shape), 12px like the others
   const sizes = await b.locator("[data-testid=link-chip] svg.brand-ic").evaluateAll((els) => els.map((e) => [e.getBoundingClientRect().width, (e.querySelector("path")?.getAttribute("d") ?? "").length > 100]));
@@ -144,19 +165,19 @@ test("work-tool chips: Jira, Confluence, Sentry, Asana, Todoist, ClickUp, GitLab
   // near-black brand colours (Confluence, Sentry) are drawn in the ink colour, like GitHub's
   const ink = await b.locator("svg.brand-ic-confluence path, svg.brand-ic-sentry path").evaluateAll((els) => els.map((e) => e.getAttribute("fill")));
   expect(ink).toEqual(["currentColor", "currentColor"]);
-  // the Obsidian note is text: no href, the URL in its tooltip, and a click opens nothing
   const note = b.locator('[data-testid=link-chip][data-service="obsidian"]');
-  await expect(note).toHaveAttribute("title", "obsidian://open?vault=Work&file=Projects%2FLaunch%20Plan.md");
-  expect(await note.getAttribute("href")).toBeNull();
+  const uri = "obsidian://open?vault=Work&file=Projects%2FLaunch%20Plan.md";
+  await expect(note).toHaveAttribute("title", uri);
+  await expect(note).toHaveAttribute("href", uri);
   await note.click();
   await b.locator('[data-testid=link-chip][data-service="jira"]').first().click({ modifiers: ["Meta"] });
-  await expect.poll(() => opened).toEqual(["https://acme.atlassian.net/browse/ACME-123"]);
+  await expect.poll(() => opened).toEqual([uri, "https://acme.atlassian.net/browse/ACME-123"]);
   // a lookalike stays a plain link named by its real host
   await expect(b.getByTestId("link-plain")).toHaveText("gitlab.com.evil.io/acme/widgets/-/issues/1");
   // the address is not shown as text, only read out to assistive tech (visually hidden)
   await expect(note.locator(".vh")).toHaveText("obsidian://open?vault=Work&file=Projects%2FLaunch%20Plan.md");
   expect(await note.locator(".vh").evaluate((e) => e.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
-  await expect(b.locator("a[href^='obsidian'], a[href^='OBSIDIAN']")).toHaveCount(0);
+  await expect(b.locator("a[href^='obsidian'], a[href^='OBSIDIAN']")).toHaveCount(1);
 });
 
 test("labels are readable at rest and ink on hover; no pill fill at rest", async ({ page }) => {

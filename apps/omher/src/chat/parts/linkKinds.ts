@@ -4,7 +4,7 @@
 // A host must BE the service's domain or one of its subdomains: `github.com.evil.io` is a plain web link.
 // Anything not recognised is `service: "web"` with its domain as the label, so a lookalike shows where it goes.
 // A service a host cannot tell apart (a self-hosted Jira or GitLab) is not guessed: only the cloud domain counts.
-// `obsidian://` is the one non-web scheme read here; omher never opens it (rule 22), the chip only names it.
+// `obsidian://` is the one non-web scheme read here. Classification alone never authorizes opening a note.
 // Service names stay as written; the kind words around them follow the current language. Every label is bounded
 // and carries no control or bidi characters.
 import { t as tr, type Key } from "../../i18n";
