@@ -35,13 +35,15 @@ export async function readSquadTask(bot: string, ref: SquadTaskRef): Promise<{ t
   throw new Error("task_unavailable");
 }
 
-export function SquadTaskCard({ bot, id, board }: SquadTaskRef & { bot: string }) {
+export function SquadTaskCard({ bot, id, board, preview }: SquadTaskRef & { bot: string; preview?: boolean }) {
   const [read, setRead] = useState<Awaited<ReturnType<typeof readSquadTask>> | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const [retry, setRetry] = useState(0);
   const connection = useBridgeConnection();
   useEffect(() => {
+    // A complete streamed line may still become commentary. Show the card, defer reads until settlement.
+    if (preview) return;
     let live = true;
     setRead(null); setFailed(false); setOpen(false);
     void readSquadTask(bot, { id, board }).then(
@@ -49,7 +51,7 @@ export function SquadTaskCard({ bot, id, board }: SquadTaskRef & { bot: string }
       () => { if (live) setFailed(true); },
     );
     return () => { live = false; };
-  }, [bot, id, board, connection, retry]);
+  }, [bot, id, board, connection, retry, preview]);
   return <div className="squad-task" data-testid="squad-task-card" data-task={id}>
     <button type="button" className="squad-task-open" disabled={!read} onClick={() => setOpen(true)} aria-haspopup="dialog">
       <strong>{read?.task.title ?? id}</strong>

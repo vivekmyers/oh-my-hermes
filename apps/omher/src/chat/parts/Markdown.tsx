@@ -56,8 +56,8 @@ function simpleParagraph(text: string) {
 }
 
 /** Bot markdown. Inside a MentionContext (the app), `@name` of a known bot opens that bot's chat. */
-export const Markdown = memo(function Markdown({ text, allowImages = true, genuiBot, taskBot }: {
-  text: string; allowImages?: boolean; genuiBot?: string; taskBot?: string;
+export const Markdown = memo(function Markdown({ text, allowImages = true, genuiBot, taskBot, taskPreview }: {
+  text: string; allowImages?: boolean; genuiBot?: string; taskBot?: string; taskPreview?: boolean;
 }) {
   const resolve = useMentions()?.resolve;
   const genui = text.includes("::genui{");
@@ -71,13 +71,13 @@ export const Markdown = memo(function Markdown({ text, allowImages = true, genui
     const id = node?.properties["data-squad-task"];
     const board = node?.properties["data-squad-board"];
     if (taskBot && typeof id === "string") {
-      return <SquadTaskCard key={`${taskBot}:${board ?? ""}:${id}`} bot={taskBot} id={id}
+      return <SquadTaskCard key={`${taskBot}:${board ?? ""}:${id}`} bot={taskBot} id={id} preview={taskPreview}
         board={typeof board === "string" ? board : undefined} />;
     }
     const key = node?.properties["data-genui-key"];
     if (typeof key !== "string") return <p {...p} />;
     return genuiBot ? <GenuiCard key={`${genuiBot}:${key}`} bot={genuiBot} componentKey={key} /> : <p>{t("chat.genuiUnavailable")}</p>;
-  } : undefined, [genui, genuiBot, tasks, taskBot]);
+  } : undefined, [genui, genuiBot, tasks, taskBot, taskPreview]);
   const simple = genui || tasks ? null : simpleParagraph(text);
   if (simple) return simple;
   return (

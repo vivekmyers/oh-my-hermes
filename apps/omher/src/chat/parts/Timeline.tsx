@@ -496,6 +496,7 @@ const Transcript = memo(function Transcript({
     <div key="live-writing" ref={watchRow} className="row row-assistant" data-kind="streaming">
       <Bubble
         item={writingItem}
+        taskBot={taskBot}
         streaming
         bot={bot.name}
         face={!botSpoke(slotId ? items[items.findIndex((i) => i.id === slotId) - 1] : items[items.length - 1])}

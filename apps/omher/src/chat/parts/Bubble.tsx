@@ -408,7 +408,7 @@ export const Bubble = memo(function Bubble({
             speak={streaming || passive ? undefined : speak}
             speakFallback={streaming || passive ? false : speakFallback}
             genuiBot={!passive && !streaming ? genuiBot : undefined}
-            taskBot={!passive && !streaming ? taskBot : undefined}
+            taskBot={passive ? undefined : taskBot}
           />
         )}
         {bot && !streaming && paths.length > 0 && <MediaList bot={bot} paths={paths} />}
@@ -473,7 +473,7 @@ function AnswerText({
   return (
     <>
       <div className="b md" lang={koText(text)} data-quotable-answer={replyId && onReplyTarget ? replyStamp : undefined}>
-        <Markdown text={text} allowImages={allowImages} genuiBot={genuiBot} taskBot={taskBot} />
+        <Markdown text={text} allowImages={allowImages} genuiBot={genuiBot} taskBot={taskBot} taskPreview={streaming} />
         {/* copy the answer: beside the bubble's last line, on hover; it takes no room */}
         {!streaming && text.trim() && <CopyButton className="msg-copy" text={() => text} testId="copy-answer" />}
         {voice.button}
